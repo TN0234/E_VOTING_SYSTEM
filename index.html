@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>E-Voting System</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    .header {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      padding: 30px;
+      text-align: center;
+      color: white;
+      position: relative;
+    }
+    .header h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    .header p {
+      font-size: 1.1em;
+      opacity: 0.9;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 5px;
+      margin-top: 20px;
+      backdrop-filter: blur(10px);
+    }
+    .nav-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+    .nav-tab.active {
+      background: white;
+      color: #4facfe;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .tab-content { padding: 40px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Login Form Styles */
+    .login-form {
+      max-width: 400px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+    }
+    .form-control {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e1e5e9;
+      border-radius: 10px;
+      font-size: 1em;
+      transition: border-color 0.3s ease;
+    }
+    .form-control:focus { outline: none; border-color: #4facfe; }
+
+    .btn {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 1em;
+      font-weight: 600;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(79, 172, 254, 0.6);
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-secondary {
+      background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+      box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+      box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+      box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+    }
+    .btn-sm { padding: 6px 15px; font-size: 0.85em; }
+
+    /* Admin Panel Styles */
+    .admin-section {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      margin-bottom: 30px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    .section-title {
+      font-size: 1.4em;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .candidate-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      border: 2px solid #f0f0f0;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+    .candidate-item.approved {
+      border-color: #28a745;
+      background: rgba(40, 167, 69, 0.05);
+    }
+    .candidate-item.pending {
+      border-color: #ffc107;
+      background: rgba(255, 193, 7, 0.05);
+    }
+    .candidate-info { flex: 1; }
+    .candidate-name { font-weight: 600; color: #333; margin-bottom: 5px; }
+    .candidate-details { font-size: 0.9em; color: #666; }
+    .candidate-actions { display: flex; gap: 10px; }
+
+    /* Voting Styles */
+    .vote-option {
+      background: white;
+      border: 2px solid #e1e5e9;
+      border-radius: 15px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      position: relative;
+    }
+    .vote-option:hover {
+      border-color: #4facfe;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(79, 172, 254, 0.2);
+    }
+    .vote-option.selected {
+      border-color: #4facfe;
+      background: linear-gradient(135deg, rgba(79, 172, 254, 0.1) 0%, rgba(0, 242, 254, 0.1) 100%);
+    }
+    .vote-option.disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+    .option-radio {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #ddd;
+      border-radius: 50%;
+      margin-right: 15px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .vote-option.selected .option-radio { border-color: #4facfe; }
+    .vote-option.selected .option-radio::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      background: #4facfe;
+      border-radius: 50%;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .option-info { flex: 1; }
+    .option-name { font-size: 1.2em; font-weight: 600; color: #333; margin-bottom: 5px; }
+    .option-details { color: #666; font-size: 0.9em; }
+
+    /* Results Styles */
+    .results-section {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      margin-top: 30px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+    .total-votes {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    .result-item {
+      margin-bottom: 20px;
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 20px;
+    }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .result-candidate { font-weight: 600; color: #333; }
+    .result-stats { display: flex; align-items: center; gap: 15px; }
+    .vote-count {
+      background: white;
+      padding: 4px 12px;
+      border-radius: 15px;
+      font-size: 0.9em;
+      color: #666;
+    }
+    .percentage { font-weight: 600; color: #4facfe; }
+
+    .progress-bar {
+      background: #e9ecef;
+      border-radius: 10px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.8s ease;
+    }
+
+    .message {
+      text-align: center;
+      padding: 15px;
+      border-radius: 10px;
+      margin: 20px 0;
+      font-weight: 500;
+    }
+    .success { background: rgba(40, 167, 69, 0.1); color: #28a745; border: 1px solid rgba(40, 167, 69, 0.2); }
+    .error   { background: rgba(220, 53, 69, 0.1); color: #dc3545; border: 1px solid rgba(220, 53, 69, 0.2); }
+    .warning { background: rgba(255, 193, 7, 0.1); color: #856404; border: 1px solid rgba(255, 193, 7, 0.2); }
+
+    .user-info {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px 20px;
+      border-radius: 20px;
+      position: absolute;
+      top: 20px; right: 20px;
+      color: white;
+      font-size: 0.9em;
+    }
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 5px 15px;
+      border-radius: 15px;
+      cursor: pointer;
+      margin-left: 10px;
+      font-size: 0.8em;
+    }
+
+    @media (max-width: 768px) {
+      .container { margin: 10px; border-radius: 15px; }
+      .header { padding: 20px; }
+      .tab-content { padding: 20px; }
+      .nav-tabs { flex-direction: column; }
+      .candidate-item { flex-direction: column; gap: 15px; align-items: flex-start; }
+      .user-info {
+        position: relative; top: auto; right: auto;
+        margin-top: 15px; text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🗳️ E-Voting System</h1>
+      <p>Secure voting with admin management</p>
+
+      <div class="user-info" id="userInfo" style="display: none;">
+        <span id="currentUser"></span>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+
+      <div class="nav-tabs" id="navTabs" style="display: none;">
+        <div class="nav-tab active" onclick="switchTab('login')">Login</div>
+        <div class="nav-tab" onclick="switchTab('admin')"  id="adminTab"  style="display: none;">Admin Panel</div>
+        <div class="nav-tab" onclick="switchTab('vote')"   id="voteTab"   style="display: none;">Vote</div>
+        <div class="nav-tab" onclick="switchTab('results')"id="resultsTab"style="display: none;">Results</div>
+      </div>
+    </div>
+
+    <div class="tab-content">
+      <!-- Login Tab -->
+      <div class="tab-pane active" id="loginPane">
+        <div class="login-form">
+          <h3 style="text-align: center; margin-bottom: 25px; color: #333;">Login to Vote</h3>
+
+          <div class="form-group">
+            <label for="userType">Login as:</label>
+            <select class="form-control" id="userType">
+              <option value="voter">Voter</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="username">Username/Voter ID:</label>
+            <input type="text" class="form-control" id="username" placeholder="Enter your username or voter ID">
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" class="form-control" id="password" placeholder="Enter your password">
+          </div>
+
+          <button class="btn" onclick="login()" style="width: 100%;">Login</button>
+
+          
+        </div>
+      </div>
+
+      <!-- Admin Panel Tab -->
+      <div class="tab-pane" id="adminPane">
+        <div class="admin-section">
+          <div class="section-title"> 👥 Candidate Management </div>
+          <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+            <input type="text" class="form-control" id="candidateName" placeholder="Candidate Name" style="flex: 1; min-width: 200px;">
+            <input type="text" class="form-control" id="candidateParty" placeholder="Party/Details" style="flex: 1; min-width: 200px;">
+            <button class="btn" onclick="addCandidate()">Add Candidate</button>
+          </div>
+          <div id="candidatesList"></div>
+        </div>
+
+        <div class="admin-section">
+          <div class="section-title"> ⚙️ Election Controls </div>
+          <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            <button class="btn btn-success"   onclick="toggleVoting()"  id="votingToggle">Start Voting</button>
+            <button class="btn btn-secondary" onclick="toggleResults()" id="resultsToggle">Show Results</button>
+            <button class="btn btn-danger"    onclick="resetElection()">Reset Election</button>
+          </div>
+          <div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+            <strong>Election Status:</strong> <span id="electionStatus">Voting Closed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Voting Tab -->
+      <div class="tab-pane" id="votePane">
+        <div style="text-align: center; margin-bottom: 30px;">
+          <h3 style="color: #333; margin-bottom: 10px;">Cast Your Vote</h3>
+          <p style="color: #666;">Select your preferred candidate and confirm your vote</p>
+        </div>
+        <div id="votingOptions"></div>
+        <div style="text-align: center; margin-top: 30px;">
+          <button class="btn" id="confirmVote" onclick="confirmVote()" disabled>Confirm Vote</button>
+        </div>
+      </div>
+
+      <!-- Results Tab -->
+      <div class="tab-pane" id="resultsPane">
+        <div class="results-section">
+          <div class="results-header">
+            <div class="section-title">📊 Election Results</div>
+            <div class="total-votes" id="totalVotes">0 votes</div>
+          </div>
+          <div id="resultsContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="messageContainer"></div>
+  </div>
+
+  <script>
+    // ===== Application state =====
+    let currentUser = null;
+    let userType = null;
+    let candidates = [];
+    let votes = {};
+    let votedUsers = new Set();
+    let votingEnabled = false;
+    let resultsVisible = false;
+    let selectedCandidate = null;
+
+    // Demo users
+    const users = {
+      'admin':  { password: 'admin123',   type: 'admin' },
+      'voter1': { password: 'password123', type: 'voter' },
+      'voter2': { password: 'password123', type: 'voter' },
+      'voter3': { password: 'password123', type: 'voter' }
+    };
+
+    // Initialize the application
+    function init() {
+      updateCandidatesList();
+      updateVotingOptions();
+      updateResults();
+      updateElectionStatus();
+    }
+
+    // Tab switching (no UI change; avoids relying on event)
+    function switchTab(tabName) {
+      // panes
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      const pane = document.getElementById(tabName + 'Pane');
+      if (pane) pane.classList.add('active');
+
+      // tabs
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      const map = {
+        login:  document.querySelector('.nav-tabs .nav-tab'), // first tab = Login
+        admin:  document.getElementById('adminTab'),
+        vote:   document.getElementById('voteTab'),
+        results:document.getElementById('resultsTab')
+      };
+      if (map[tabName]) map[tabName].classList.add('active');
+    }
+
+    // ===== Auth =====
+    function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const selectedUserType = document.getElementById('userType').value;
+
+      if (!username || !password) {
+        showMessage('Please enter both username and password', 'error');
+        return;
+      }
+      if (!users[username] || users[username].password !== password) {
+        showMessage('Invalid credentials', 'error');
+        return;
+      }
+      if (users[username].type !== selectedUserType) {
+        showMessage('Invalid user type selected', 'error');
+        return;
+      }
+
+      // Successful login
+      currentUser = username;
+      userType = users[username].type;
+
+      document.getElementById('userInfo').style.display = 'block';
+      document.getElementById('currentUser').textContent = `Welcome, ${username}`;
+      document.getElementById('navTabs').style.display = 'flex';
+
+      if (userType === 'admin') {
+        document.getElementById('adminTab').style.display = 'block';
+        document.getElementById('resultsTab').style.display = 'block';
+        switchTab('admin');
+      } else {
+        document.getElementById('voteTab').style.display = 'block';
+        if (resultsVisible) document.getElementById('resultsTab').style.display = 'block';
+        switchTab('vote');
+      }
+
+      showMessage('Login successful!', 'success');
+      updateVotingOptions();
+    }
+
+    function logout() {
+      currentUser = null;
+      userType = null;
+      selectedCandidate = null;
+
+      document.getElementById('userInfo').style.display = 'none';
+      document.getElementById('navTabs').style.display = 'none';
+      document.getElementById('adminTab').style.display = 'none';
+      document.getElementById('voteTab').style.display = 'none';
+      document.getElementById('resultsTab').style.display = 'none';
+
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+
+      switchTab('login');
+      showMessage('Logged out successfully', 'success');
+    }
+
+    // ===== Admin actions =====
+    function addCandidate() {
+      if (userType !== 'admin') return;
+      const name = document.getElementById('candidateName').value.trim();
+      const party = document.getElementById('candidateParty').value.trim();
+
+      if (!name) {
+        showMessage('Please enter candidate name', 'error');
+        return;
+      }
+      const candidate = { id: Date.now().toString(), name, party: party || 'Independent', approved: false };
+      candidates.push(candidate);
+      votes[candidate.id] = 0;
+
+      document.getElementById('candidateName').value = '';
+      document.getElementById('candidateParty').value = '';
+
+      updateCandidatesList();
+      updateVotingOptions();
+      showMessage('Candidate added successfully', 'success');
+    }
+
+    function approveCandidate(candidateId) {
+      if (userType !== 'admin') return;
+      const candidate = candidates.find(c => c.id === candidateId);
+      if (candidate) {
+        candidate.approved = true;
+        updateCandidatesList();
+        updateVotingOptions();
+        showMessage('Candidate approved', 'success');
+      }
+    }
+
+    function removeCandidate(candidateId) {
+      if (userType !== 'admin') return;
+      candidates = candidates.filter(c => c.id !== candidateId);
+      delete votes[candidateId];
+      updateCandidatesList();
+      updateVotingOptions();
+      updateResults();
+      showMessage('Candidate removed', 'success');
+    }
+
+    function toggleVoting() {
+      if (userType !== 'admin') return;
+      votingEnabled = !votingEnabled;
+      updateElectionStatus();
+      updateVotingOptions();
+      const status = votingEnabled ? 'started' : 'stopped';
+      showMessage(`Voting ${status}`, 'success');
+    }
+
+    function toggleResults() {
+      if (userType !== 'admin') return;
+      resultsVisible = !resultsVisible;
+      document.getElementById('resultsTab').style.display = resultsVisible ? 'block' : 'none';
+      updateElectionStatus();
+      showMessage(`Results ${resultsVisible ? 'published' : 'hidden'}`, 'success');
+    }
+
+    function resetElection() {
+      if (userType !== 'admin') return;
+      if (!confirm('Are you sure you want to reset the entire election? This cannot be undone.')) return;
+
+      candidates = [];
+      votes = {};
+      votedUsers.clear();
+      votingEnabled = false;
+      resultsVisible = false;
+
+      updateCandidatesList();
+      updateVotingOptions();
+      updateResults();
+      updateElectionStatus();
+      showMessage('Election reset successfully', 'success');
+    }
+
+    // ===== Voting =====
+    function selectCandidate(candidateId) {
+      if (!votingEnabled || votedUsers.has(currentUser)) return;
+      selectedCandidate = candidateId;
+
+      document.querySelectorAll('.vote-option').forEach(option => option.classList.remove('selected'));
+      const el = document.querySelector(`[data-candidate="${candidateId}"]`);
+      if (el) el.classList.add('selected');
+
+      document.getElementById('confirmVote').disabled = false;
+    }
+
+    function confirmVote() {
+      if (!selectedCandidate || !votingEnabled || votedUsers.has(currentUser)) return;
+      if (!confirm('Are you sure you want to cast this vote? This action cannot be undone.')) return;
+
+      votes[selectedCandidate] = (votes[selectedCandidate] || 0) + 1;
+      votedUsers.add(currentUser);
+
+      updateVotingOptions();
+      updateResults();
+      showMessage('Your vote has been recorded successfully!', 'success');
+    }
+
+    // ===== UI Updates =====
+    function updateCandidatesList() {
+      const container = document.getElementById('candidatesList');
+      if (candidates.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">No candidates added yet</p>';
+        return;
+      }
+      container.innerHTML = candidates.map(candidate => {
+        const statusClass = candidate.approved ? 'approved' : 'pending';
+        const statusText  = candidate.approved ? 'Approved' : 'Pending';
+        return `
+          <div class="candidate-item ${statusClass}">
+            <div class="candidate-info">
+              <div class="candidate-name">${candidate.name}</div>
+              <div class="candidate-details">${candidate.party} • Status: ${statusText}</div>
+            </div>
+            <div class="candidate-actions">
+              ${!candidate.approved ? `<button class="btn btn-success btn-sm" onclick="approveCandidate('${candidate.id}')">Approve</button>` : ''}
+              <button class="btn btn-danger btn-sm" onclick="removeCandidate('${candidate.id}')">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateVotingOptions() {
+      const container = document.getElementById('votingOptions');
+      if (!votingEnabled) {
+        container.innerHTML = '<div class="message warning">Voting is currently closed</div>';
+        return;
+      }
+      if (votedUsers.has(currentUser)) {
+        container.innerHTML = '<div class="message success">You have already voted in this election</div>';
+        return;
+      }
+      const approvedCandidates = candidates.filter(c => c.approved);
+      if (approvedCandidates.length === 0) {
+        container.innerHTML = '<div class="message warning">No approved candidates available for voting</div>';
+        return;
+      }
+      container.innerHTML = approvedCandidates.map(c => `
+        <div class="vote-option" data-candidate="${c.id}" onclick="selectCandidate('${c.id}')">
+          <div class="option-radio"></div>
+          <div class="option-info">
+            <div class="option-name">${c.name}</div>
+            <div class="option-details">${c.party}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateResults() {
+      const totalVotes = Object.values(votes).reduce((sum, n) => sum + n, 0);
+      document.getElementById('totalVotes').textContent = `${totalVotes} vote${totalVotes !== 1 ? 's' : ''}`;
+
+      const container = document.getElementById('resultsContainer');
+      if (totalVotes === 0) {
+        container.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">No votes cast yet</p>';
+        return;
+      }
+
+      const sortedResults = candidates
+        .filter(c => c.approved)
+        .map(c => ({
+          ...c,
+          votes: votes[c.id] || 0,
+          percentage: totalVotes > 0 ? (((votes[c.id] || 0) / totalVotes) * 100).toFixed(1) : 0
+        }))
+        .sort((a, b) => b.votes - a.votes);
+
+      container.innerHTML = sortedResults.map(c => `
+        <div class="result-item">
+          <div class="result-header">
+            <div class="result-candidate">${c.name} (${c.party})</div>
+            <div class="result-stats">
+              <div class="vote-count">${c.votes} vote${c.votes !== 1 ? 's' : ''}</div>
+              <div class="percentage">${c.percentage}%</div>
+            </div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${c.percentage}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateElectionStatus() {
+      const statusElement = document.getElementById('electionStatus');
+      const votingToggle  = document.getElementById('votingToggle');
+      const resultsToggle = document.getElementById('resultsToggle');
+
+      if (votingEnabled && resultsVisible) {
+        statusElement.textContent = 'Voting Open • Results Visible';
+        statusElement.style.color = '#28a745';
+      } else if (votingEnabled) {
+        statusElement.textContent = 'Voting Open • Results Hidden';
+        statusElement.style.color = '#007bff';
+      } else if (resultsVisible) {
+        statusElement.textContent = 'Voting Closed • Results Visible';
+        statusElement.style.color = '#6c757d';
+      } else {
+        statusElement.textContent = 'Voting Closed • Results Hidden';
+        statusElement.style.color = '#dc3545';
+      }
+
+      if (votingToggle) {
+        votingToggle.textContent = votingEnabled ? 'Stop Voting' : 'Start Voting';
+        votingToggle.className = votingEnabled ? 'btn btn-danger' : 'btn btn-success';
+      }
+      if (resultsToggle) {
+        resultsToggle.textContent = resultsVisible ? 'Hide Results' : 'Show Results';
+        resultsToggle.className = resultsVisible ? 'btn btn-secondary' : 'btn btn-success';
+      }
+    }
+
+    function showMessage(text, type) {
+      const container = document.getElementById('messageContainer');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${type}`;
+      messageDiv.textContent = text;
+      container.innerHTML = '';
+      container.appendChild(messageDiv);
+      setTimeout(() => {
+        if (container.contains(messageDiv)) container.removeChild(messageDiv);
+      }, 4000);
+    }
+
+    // ===== Init + demo data =====
+    init();
+
+    // Add some demo candidates automatically after load (keeps your original look)
+    setTimeout(() => {
+      if (candidates.length === 0) {
+        const demoCandidates = [
+          { name: 'Alice Johnson', party: 'Progressive Party' },
+          { name: 'Bob Smith',     party: 'Conservative Alliance' },
+          { name: 'Carol Davis',   party: 'Green Movement' },
+          { name: 'David Wilson',  party: 'Independent' }
+        ];
+        demoCandidates.forEach(d => {
+          const candidate = {
+            id: Date.now().toString() + Math.random(),
+            name: d.name,
+            party: d.party,
+            approved: true
+          };
+          candidates.push(candidate);
+          votes[candidate.id] = Math.floor(Math.random() * 5); // demo votes
+        });
+        updateCandidatesList();
+        updateVotingOptions();
+        updateResults();
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
